@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Billing PDAM Desa (Offline + Thermal)</title>
+  <style>
+    :root {
+      --bg: #eef3f7;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --success: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px 12px 32px; }
+    .app { max-width: 1020px; margin: 0 auto; }
+
+    .header {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 55%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .header-top { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .title { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; }
+    .subtitle { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.92; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+    .pill input[type="month"] {
+      background: #fff; color: var(--text); border: none; border-radius: 8px; padding: 5px 8px; font-weight: 600;
+    }
+    .pill input[type="checkbox"] { width: 17px; height: 17px; accent-color: #10b981; cursor: pointer; }
+
+    .status-bar {
+      margin-top: 12px;
+      background: rgba(15, 23, 42, 0.22);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 720px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi .value { font-size: 1.25rem; font-weight: 800; margin-top: 4px; }
+    .kpi .sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .nav button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    }
+    .nav button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .card-title { margin: 0 0 12px; font-size: 1.05rem; font-weight: 800; }
+
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus { outline: 2px solid rgba(2,132,199,0.25); border-color: var(--primary); }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.ok { background: var(--success); }
+    .btn.warn { background: var(--warn); }
+    .btn.del { background: var(--danger); }
+    .btn.ghost { background: #e2e8f0; color: var(--text); }
+    .btn.sm { padding: 7px 10px; font-size: 0.8rem; border-radius: 9px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn-row .btn { flex: 1 1 150px; }
+
+    .list-cards { display: grid; gap: 10px; }
+    .item-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 16px;
+      padding: 13px;
+    }
+    .item-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .item-name { font-weight: 800; font-size: 1rem; }
+    .item-meta { font-size: 0.8rem; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge.lunas { background: #d1fae5; color: #065f46; }
+    .badge.belum { background: #fee2e2; color: #991b1b; }
+    .badge.terbaca { background: #e0f2fe; color: #075985; }
+    .badge.belum-baca { background: #fef3c7; color: #92400e; }
+
+    .meter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .meter-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+    .meter-box .k { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .meter-box input { margin-top: 4px; padding: 7px 8px; font-size: 0.92rem; font-weight: 700; }
+    .meter-box .v { margin-top: 6px; font-size: 0.95rem; font-weight: 800; color: var(--primary-dark); }
+
+    .summary-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .total-txt { font-size: 1.05rem; font-weight: 800; }
+
+    .hidden { display: none; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    #strukPrint { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #strukPrint, #strukPrint * { visibility: visible; }
+      #strukPrint {
+        display: block;
+        position: fixed;
+        left: 0; top: 0;
+        width: 58mm;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <h1 class="title" id="appTitle">Billing PDAM Desa</h1>
+          <p class="subtitle">100% Offline • Tarif flat Rp1.500/m³ • Auto-tarik meter, WA &amp; Thermal</p>
+        </div>
+        <div class="controls">
+          <div class="pill">
+            <span>Periode</span>
+            <input type="month" id="periodeInput" />
+          </div>
+          <label class="pill" style="cursor:pointer;">
+            <input type="checkbox" id="autoWaCheck" />
+            <span>Auto-WA</span>
+          </label>
+        </div>
+      </div>
+      <div class="status-bar">
+        <span id="storageStatus">Penyimpanan: Memuat...</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn sm ghost" type="button" id="btnConnectBt">Hubungkan BT Printer</button>
+          <button class="btn sm ghost" type="button" id="btnQuickBackup">Backup JSON</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">Pelanggan</div>
+        <div class="value" id="kpiPelanggan">0</div>
+        <div class="sub" id="kpiBacaSummary">Terbaca: 0 / 0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Pemakaian</div>
+        <div class="value" id="kpiKubik">0 m³</div>
+        <div class="sub">Periode aktif</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Total Tagihan</div>
+        <div class="value" id="kpiTagihan">Rp0</div>
+        <div class="sub" id="kpiKas">Kas masuk: Rp0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Lunas / Belum</div>
+        <div class="value" id="kpiStatus">0 / 0</div>
+        <div class="sub" id="kpiTunggakan">Sisa: Rp0</div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button type="button" class="active" data-tab="tagihan">Tagihan &amp; Meter</button>
+      <button type="button" data-tab="pelanggan">Pelanggan</button>
+      <button type="button" data-tab="pengaturan">Tarif &amp; Data</button>
+    </div>
+
+    <section id="tab-tagihan">
+      <div class="card">
+        <div class="grid-form">
+          <div>
+            <label for="searchInput">Cari Nama / ID / RT-RW</label>
+            <input id="searchInput" placeholder="Contoh: P001 atau Budi" />
+          </div>
+          <div>
+            <label for="bacaFilter">Status Baca Meter</label>
+            <select id="bacaFilter">
+              <option value="ALL">Semua Meter</option>
+              <option value="TERBACA">Sudah Terbaca</option>
+              <option value="BELUM_BACA">Belum Terbaca</option>
+            </select>
+          </div>
+          <div>
+            <label for="statusFilter">Status Bayar</label>
+            <select id="statusFilter">
+              <option value="ALL">Semua Bayar</option>
+              <option value="BELUM">Belum Bayar</option>
+              <option value="LUNAS">Lunas</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <button type="button" class="btn ghost" id="btnExportCsv" style="width:100%;">Export CSV</button>
+          </div>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="chip active" data-baca="ALL">Semua</button>
+          <button type="button" class="chip" data-baca="TERBACA" id="chipTerbaca">Sudah Terbaca (0)</button>
+          <button type="button" class="chip" data-baca="BELUM_BACA" id="chipBelumBaca">Belum Terbaca (0)</button>
+        </div>
+      </div>
+      <div class="list-cards" id="tagihanList"></div>
+    </section>
+
+    <section id="tab-pelanggan" class="hidden">
+      <div class="card">
+        <h2 class="card-title" id="formPelangganTitle">Tambah Pelanggan</h2>
+        <input type="hidden" id="editId" />
+        <div class="grid-form">
+          <div><label for="pKode">ID / No. Meter</label><input id="pKode" placeholder="P001" /></div>
+          <div><label for="pNama">Nama Lengkap</label><input id="pNama" placeholder="Siti Aminah" /></div>
+          <div><label for="pWa">No. WA (08...)</label><input id="pWa" placeholder="081234567890" /></div>
+          <div><label for="pAlamat">Alamat / RT-RW</label><input id="pAlamat" placeholder="RT 03 RW 02" /></div>
+          <div><label for="pMeterAwal">Meter Awal Dasar (m³)</label><input type="number" id="pMeterAwal" value="0" min="0" /></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn ok" id="btnSimpanPelanggan">Simpan Pelanggan</button>
+          <button type="button" class="btn ghost" id="btnResetPelanggan">Batal / Bersihkan</button>
+        </div>
+      </div>
+      <div class="list-cards" id="pelangganList"></div>
+    </section>
+
+    <section id="tab-pengaturan" class="hidden">
+      <div class="card">
+        <h2 class="card-title">Pengaturan Tarif, Denda &amp; Thermal</h2>
+        <div class="grid-form">
+          <div><label for="sNamaDesa">Nama Pengelola / Desa</label><input id="sNamaDesa" /></div>
+          <div><label for="sTarif">Tarif per m³ (Rp)</label><input type="number" id="sTarif" min="0" /></div>
+          <div><label for="sAbonemen">Abonemen / Admin (Rp)</label><input type="number" id="sAbonemen" min="0" /></div>
+          <div><label for="sDenda">Denda Terlambat (Rp)</label><input type="number" id="sDenda" min="0" /></div>
+          <div><label for="sJatuhTempo">Jatuh Tempo (Tanggal)</label><input type="number" id="sJatuhTempo" min="1" max="31" /></div>
+          <div>
+            <label for="sLebarKertas">Lebar Kertas Thermal</label>
+            <select id="sLebarKertas">
+              <option value="32">58mm (32 karakter)</option>
+              <option value="48">80mm (48 karakter)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btnSimpanSettings">Simpan Pengaturan</button>
+          <button type="button" class="btn ghost" id="btnBackupJson">Backup JSON</button>
+          <button type="button" class="btn warn" id="btnRestoreJson">Restore JSON</button>
+          <input type="file" id="restoreFile" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="strukPrint"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (function () {
+    const DB_NAME = 'pdam_desa_offline_db';
+    const STORE_NAME = 'app_state';
+    const STATE_KEY = 'main';
+    const LS_KEY = 'pdam_desa_offline_ls_v1';
+
+    let storageMode = 'Memori';
+    let btCharacteristic = null;
+    let btDeviceName = '';
+
+    function nowPeriode() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function createDefaultState() {
+      return {
+        periodeAktif: nowPeriode(),
+        autoWa: false,
+        settings: {
+          namaDesa: 'PDAM Desa',
+          tarifPerM3: 1500,
+          abonemen: 0,
+          denda: 5000,
+          jatuhTempo: 20,
+          lebarKertas: 32
+        },
+        pelanggan: [
+          { id: 'p_1', kode: 'P001', nama: 'Contoh Warga 1', wa: '081234567890', alamat: 'RT 01 RW 01', meterAwalDasar: 0 }
+        ],
+        bacaan: {}
+      };
+    }
+
+    function normalizeState(raw) {
+      const base = createDefaultState();
+      if (!raw || typeof raw !== 'object') return base;
+      return {
+        periodeAktif: raw.periodeAktif || base.periodeAktif,
+        autoWa: !!raw.autoWa,
+        settings: Object.assign({}, base.settings, raw.settings || {}),
+        pelanggan: Array.isArray(raw.pelanggan) ? raw.pelanggan : base.pelanggan,
+        bacaan: raw.bacaan && typeof raw.bacaan === 'object' ? raw.bacaan : {}
+      };
+    }
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('no idb'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadPersistentState() {
+      try {
+        const db = await openIDB();
+        const val = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        storageMode = 'IndexedDB';
+        if (val) return normalizeState(val);
+      } catch (_) {}
+
+      try {
+        const raw = window.localStorage.getItem(LS_KEY);
+        storageMode = 'localStorage';
+        if (raw) return normalizeState(JSON.parse(raw));
+      } catch (_) {}
+
+      storageMode = 'Memori';
+      return createDefaultState();
+    }
+
+    async function savePersistentState(st) {
+      try {
+        const db = await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(st, STATE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        storageMode = 'IndexedDB';
+        updateStatusText();
+        return;
+      } catch (_) {}
+
+      try {
+        window.localStorage.setItem(LS_KEY, JSON.stringify(st));
+        storageMode = 'localStorage';
+        updateStatusText();
+        return;
+      } catch (_) {}
+
+      storageMode = 'Memori';
+      updateStatusText();
+    }
+
+    let state = createDefaultState();
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function updateStatusText() {
+      const btText = btCharacteristic ? `BT: ${btDeviceName || 'Terhubung'}` : 'BT: Belum terhubung';
+      document.getElementById('storageStatus').textContent = `Penyimpanan: ${storageMode} • ${btText}`;
+    }
+
+    function rp(n) {
+      return 'Rp' + Number(n || 0).toLocaleString('id-ID');
+    }
+
+    function prevPeriode(ym) {
+      const [y, m] = String(ym || nowPeriode()).split('-').map(Number);
+      const d = new Date(y, (m || 1) - 2, 1);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function ensureBacaan(ym, pel) {
+      if (!state.bacaan[ym]) state.bacaan[ym] = {};
+      if (!state.bacaan[ym][pel.id]) {
+        const prev = prevPeriode(ym);
+        const prevRec = state.bacaan[prev] && state.bacaan[prev][pel.id];
+        const meterLalu = prevRec
+          ? Number(prevRec.meterKini ?? prevRec.meterLalu ?? 0)
+          : Number(pel.meterAwalDasar || 0);
+        state.bacaan[ym][pel.id] = { meterLalu, meterKini: meterLalu, terbaca: false, lunas: false, tglBayar: '' };
+      }
+      return state.bacaan[ym][pel.id];
+    }
+
+    function isTerbaca(rec) {
+      return !!(rec.terbaca || rec.lunas || Number(rec.meterKini || 0) !== Number(rec.meterLalu || 0));
+    }
+
+    function hitungTagihan(rec) {
+      const pakai = Math.max(0, Number(rec.meterKini || 0) - Number(rec.meterLalu || 0));
+      const biayaAir = pakai * Number(state.settings.tarifPerM3 || 0);
+      const abonemen = Number(state.settings.abonemen || 0);
+      const [y, m] = String(state.periodeAktif || nowPeriode()).split('-').map(Number);
+      const jtDate = new Date(y, (m || 1) - 1, Number(state.settings.jatuhTempo || 20));
+      const denda = !rec.lunas && new Date() > jtDate ? Number(state.settings.denda || 0) : 0;
+      return { pakai, biayaAir, abonemen, denda, total: biayaAir + abonemen + denda };
+    }
+
+    function formatStrukTeks(pel, rec, calc) {
+      const w = Math.max(24, Number(state.settings.lebarKertas || 32));
+      const line = '-'.repeat(w);
+      const s = state.settings;
+      return [
+        s.namaDesa,
+        'Periode: ' + state.periodeAktif,
+        line,
+        'ID/Nama: ' + pel.kode + ' - ' + pel.nama,
+        'Meter  : ' + rec.meterLalu + ' -> ' + rec.meterKini + ' (' + calc.pakai + ' m3)',
+        'Air    : ' + rp(calc.biayaAir),
+        'Admin  : ' + rp(calc.abonemen),
+        'Denda  : ' + rp(calc.denda),
+        line,
+        'TOTAL  : ' + rp(calc.total),
+        'Status : ' + (rec.lunas ? 'LUNAS' : 'BELUM BAYAR'),
+        '', ''
+      ].join('\n');
+    }
+
+    async function salinStruk(pel, rec, calc) {
+      const teks = formatStrukTeks(pel, rec, calc);
+      try {
+        await navigator.clipboard.writeText(teks);
+        toast('Struk disalin (tempel ke RawBT/Thermer)');
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = teks;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast('Struk disalin');
+      }
+    }
+
+    async function hubungkanBluetooth() {
+      if (!navigator.bluetooth) {
+        return toast('Browser tidak dukung Web Bluetooth. Pakai Salin Struk.');
+      }
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [
+            '000018f0-0000-1000-8000-00805f9b34fb',
+            '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+            'e7810a71-73ae-499d-8c15-faa9aef0c3f2'
+          ]
+        });
+        const server = await device.gatt.connect();
+        const services = await server.getPrimaryServices();
+        let writeChar = null;
+        for (const svc of services) {
+          const chars = await svc.getCharacteristics();
+          writeChar = chars.find(c => c.properties.writeWithoutResponse || c.properties.write);
+          if (writeChar) break;
+        }
+        if (!writeChar) throw new Error('no write char');
+        btCharacteristic = writeChar;
+        btDeviceName = device.name || 'Printer BLE';
+        updateStatusText();
+        toast('Terhubung ke ' + btDeviceName);
+      } catch (_) {
+        toast('Gagal konek BLE. Pakai Salin Struk ke RawBT.');
+      }
+    }
+
+    function encodeEscPos(text) {
+      const enc = new TextEncoder();
+      const init = new Uint8Array([0x1b, 0x40]); // ESC @
+      const body = enc.encode(text.replace(/[^\x20-\x7e\n]/g, ' '));
+      const out = new Uint8Array(init.length + body.length);
+      out.set(init, 0);
+      out.set(body, init.length);
+      return out;
+    }
+
+    async function cetakBluetooth(pel, rec, calc) {
+      if (!btCharacteristic) {
+        await salinStruk(pel, rec, calc);
+        return toast('BT belum terhubung. Struk disalin.');
+      }
+      try {
+        const data = encodeEscPos(formatStrukTeks(pel, rec, calc));
+        const chunkSize = 150;
+        for (let i = 0; i < data.length; i += chunkSize) {
+          const slice = data.slice(i, i + chunkSize);
+          if (btCharacteristic.properties.writeWithoutResponse) {
+            await btCharacteristic.writeValueWithoutResponse(slice);
+          } else {
+            await btCharacteristic.writeValue(slice);
+          }
+        }
+        toast('Terkirim ke printer thermal');
+      } catch (_) {
+        btCharacteristic = null;
+        updateStatusText();
+        await salinStruk(pel, rec, calc);
+        toast('Gagal kirim BT. Struk disalin.');
+      }
+    }
+
+    function cetakStruk(pel, rec, calc) {
+      const s = state.settings;
+      document.getElementById('strukPrint').innerHTML = `
+        <div style="text-align:center;font-weight:700;">${s.namaDesa}</div>
+        <div style="text-align:center;">Periode: ${state.periodeAktif}</div>
+        <hr/>
+        <div>ID: ${pel.kode} - ${pel.nama}</div>
+        <div>Meter: ${rec.meterLalu} -> ${rec.meterKini} (${calc.pakai} m³)</div>
+        <div>Air: ${rp(calc.biayaAir)}</div>
+        <div>Admin: ${rp(calc.abonemen)}</div>
+        <div>Denda: ${rp(calc.denda)}</div>
+        <hr/>
+        <div style="font-weight:700;">TOTAL: ${rp(calc.total)}</div>
+        <div>Status: ${rec.lunas ? 'LUNAS' : 'BELUM BAYAR'}</div>
+      `;
+      window.print();
+    }
+
+    function formatWa(no) {
+      let c = String(no || '').replace(/\D/g, '');
+      if (c.startsWith('0')) c = '62' + c.slice(1);
+      return c;
+    }
+
+    function kirimWa(pel, rec, calc) {
+      const wa = formatWa(pel.wa);
+      if (!wa) return toast('No. WA pelanggan belum diisi');
+      const s = state.settings;
+      const lines = [
+        `*${s.namaDesa}* - Tagihan Air`,
+        `Periode: ${state.periodeAktif}`,
+        `ID/Nama: ${pel.kode} - ${pel.nama}`,
+        `Meter: ${rec.meterLalu} -> ${rec.meterKini} (${calc.pakai} m³)`,
+        `Biaya Air (${rp(s.tarifPerM3)}/m³): ${rp(calc.biayaAir)}`,
+        s.abonemen ? `Abonemen/Admin: ${rp(calc.abonemen)}` : null,
+        calc.denda ? `Denda: ${rp(calc.denda)}` : null,
+        `*Total Tagihan: ${rp(calc.total)}*`,
+        `Status: ${rec.lunas ? 'LUNAS' : 'BELUM BAYAR'}`
+      ].filter(Boolean).join('\n');
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(lines)}`, '_blank');
+    }
+
+    function syncBacaChips(bacaFilter, terbacaCount, totalCount) {
+      const belumCount = Math.max(0, totalCount - terbacaCount);
+      document.getElementById('chipTerbaca').textContent = `Sudah Terbaca (${terbacaCount})`;
+      document.getElementById('chipBelumBaca').textContent = `Belum Terbaca (${belumCount})`;
+      document.querySelectorAll('.chip[data-baca]').forEach(chip => {
+        chip.classList.toggle('active', chip.getAttribute('data-baca') === bacaFilter);
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('appTitle').textContent = 'Billing ' + state.settings.namaDesa;
+      document.getElementById('periodeInput').value = state.periodeAktif;
+      document.getElementById('autoWaCheck').checked = !!state.autoWa;
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const bacaFilter = document.getElementById('bacaFilter').value;
+      const filter = document.getElementById('statusFilter').value;
+      const listEl = document.getElementById('tagihanList');
+      listEl.innerHTML = '';
+
+      let totalKubik = 0, totalTagihan = 0, kasMasuk = 0, lunasCount = 0, terbacaCount = 0;
+
+      state.pelanggan.forEach(pel => {
+        const rec = ensureBacaan(state.periodeAktif, pel);
+        const calc = hitungTagihan(rec);
+        const sudahBaca = isTerbaca(rec);
+        totalKubik += calc.pakai;
+        totalTagihan += calc.total;
+        if (rec.lunas) { lunasCount++; kasMasuk += calc.total; }
+        if (sudahBaca) terbacaCount++;
+
+        const matchQ = !q || `${pel.kode} ${pel.nama} ${pel.alamat || ''}`.toLowerCase().includes(q);
+        const matchB = bacaFilter === 'ALL' || (bacaFilter === 'TERBACA' && sudahBaca) || (bacaFilter === 'BELUM_BACA' && !sudahBaca);
+        const matchF = filter === 'ALL' || (filter === 'LUNAS' && rec.lunas) || (filter === 'BELUM' && !rec.lunas);
+        if (!matchQ || !matchB || !matchF) return;
+
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div class="item-top">
+            <div>
+              <div class="item-name">${pel.kode} • ${pel.nama}</div>
+              <div class="item-meta">${pel.alamat || '-'} • WA: ${pel.wa || '-'}</div>
+            </div>
+            <div class="badges">
+              <span class="badge ${sudahBaca ? 'terbaca' : 'belum-baca'}">${sudahBaca ? 'TERBACA' : 'BELUM BACA'}</span>
+              <span class="badge ${rec.lunas ? 'lunas' : 'belum'}">${rec.lunas ? 'LUNAS' : 'BELUM BAYAR'}</span>
+            </div>
+          </div>
+          <div class="meter-grid">
+            <div class="meter-box">
+              <div class="k">Meter Lalu</div>
+              <input type="number" data-m="lalu" data-id="${pel.id}" value="${rec.meterLalu}" />
+            </div>
+            <div class="meter-box">
+              <div class="k">Meter Kini</div>
+              <input type="number" data-m="kini" data-id="${pel.id}" value="${rec.meterKini}" />
+            </div>
+            <div class="meter-box">
+              <div class="k">Pemakaian</div>
+              <div class="v">${calc.pakai} m³</div>
+            </div>
+          </div>
+          <div class="summary-line">
+            <div class="total-txt">${rp(calc.total)} ${calc.denda ? `<span class="item-meta">(denda ${rp(calc.denda)})</span>` : ''}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="btn sm" data-act="simpan" data-id="${pel.id}">Simpan</button>
+              <button type="button" class="btn sm ok" data-act="wa" data-id="${pel.id}">Simpan &amp; WA</button>
+              <button type="button" class="btn sm ghost" data-act="lunas" data-id="${pel.id}">${rec.lunas ? 'Batal Lunas' : 'Tandai Lunas'}</button>
+              <button type="button" class="btn sm" data-act="bt" data-id="${pel.id}">Print BT</button>
+              <button type="button" class="btn sm ghost" data-act="salin" data-id="${pel.id}">Salin Struk</button>
+              <button type="button" class="btn sm ghost" data-act="struk" data-id="${pel.id}">PDF/Print</button>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      syncBacaChips(bacaFilter, terbacaCount, state.pelanggan.length);
+
+      document.getElementById('kpiPelanggan').textContent = state.pelanggan.length;
+      document.getElementById('kpiBacaSummary').textContent = `Terbaca: ${terbacaCount} / ${state.pelanggan.length}`;
+      document.getElementById('kpiKubik').textContent = totalKubik + ' m³';
+      document.getElementById('kpiTagihan').textContent = rp(totalTagihan);
+      document.getElementById('kpiKas').textContent = 'Kas masuk: ' + rp(kasMasuk);
+      document.getElementById('kpiStatus').textContent = `${lunasCount} / ${state.pelanggan.length}`;
+      document.getElementById('kpiTunggakan').textContent = 'Sisa: ' + rp(Math.max(0, totalTagihan - kasMasuk));
+
+      const pList = document.getElementById('pelangganList');
+      pList.innerHTML = '';
+      state.pelanggan.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div class="item-top">
+            <div>
+              <div class="item-name">${p.kode} • ${p.nama}</div>
+              <div class="item-meta">${p.alamat || '-'} • WA: ${p.wa || '-'} • Awal: ${p.meterAwalDasar || 0} m³</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn sm ghost" data-pact="edit" data-id="${p.id}">Edit</button>
+              <button type="button" class="btn sm del" data-pact="hapus" data-id="${p.id}">Hapus</button>
+            </div>
+          </div>
+        `;
+        pList.appendChild(card);
+      });
+
+      document.getElementById('sNamaDesa').value = state.settings.namaDesa;
+      document.getElementById('sTarif').value = state.settings.tarifPerM3;
+      document.getElementById('sAbonemen').value = state.settings.abonemen;
+      document.getElementById('sDenda').value = state.settings.denda;
+      document.getElementById('sJatuhTempo').value = state.settings.jatuhTempo;
+      document.getElementById('sLebarKertas').value = String(state.settings.lebarKertas || 32);
+      updateStatusText();
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    document.getElementById('btnConnectBt').addEventListener('click', hubungkanBluetooth);
+
+    document.querySelectorAll('.nav button[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.nav button[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        ['tagihan', 'pelanggan', 'pengaturan'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+        });
+      });
+    });
+
+    document.getElementById('periodeInput').addEventListener('change', async e => {
+      state.periodeAktif = e.target.value || nowPeriode();
+      await savePersistentState(state);
+      renderAll();
+    });
+
+    document.getElementById('autoWaCheck').addEventListener('change', async e => {
+      state.autoWa = e.target.checked;
+      await savePersistentState(state);
+      toast(state.autoWa ? 'Auto-WA aktif' : 'Auto-WA nonaktif');
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderAll);
+    document.getElementById('bacaFilter').addEventListener('change', renderAll);
+    document.getElementById('statusFilter').addEventListener('change', renderAll);
+
+    document.querySelectorAll('.chip[data-baca]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.getElementById('bacaFilter').value = chip.getAttribute('data-baca');
+        renderAll();
+      });
+    });
+
+    document.getElementById('tagihanList').addEventListener('click', async e => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-id');
+      const act = btn.getAttribute('data-act');
+      const pel = state.pelanggan.find(p => p.id === id);
+      if (!pel) return;
+      const rec = ensureBacaan(state.periodeAktif, pel);
+
+      const card = btn.closest('.item-card');
+      const laluVal = Number(card.querySelector('input[data-m="lalu"]').value || 0);
+      const kiniVal = Number(card.querySelector('input[data-m="kini"]').value || 0);
+
+      if (act === 'simpan' || act === 'wa') {
+        if (kiniVal < laluVal && !confirm('Meter sekarang lebih kecil dari meter lalu. Tetap simpan?')) return;
+        rec.meterLalu = laluVal;
+        rec.meterKini = kiniVal;
+        rec.terbaca = true;
+        await savePersistentState(state);
+        renderAll();
+        toast('Meter tersimpan');
+        if (act === 'wa' || state.autoWa) kirimWa(pel, rec, hitungTagihan(rec));
+      } else if (act === 'lunas') {
+        rec.lunas = !rec.lunas;
+        if (rec.lunas) rec.terbaca = true;
+        rec.tglBayar = rec.lunas ? new Date().toISOString().slice(0, 10) : '';
+        await savePersistentState(state);
+        renderAll();
+        toast(rec.lunas ? 'Ditandai LUNAS' : 'Status diubah BELUM BAYAR');
+      } else if (act === 'bt') {
+        await cetakBluetooth(pel, rec, hitungTagihan(rec));
+      } else if (act === 'salin') {
+        await salinStruk(pel, rec, hitungTagihan(rec));
+      } else if (act === 'struk') {
+        cetakStruk(pel, rec, hitungTagihan(rec));
+      }
+    });
+
+    function resetPelangganForm() {
+      ['editId', 'pKode', 'pNama', 'pWa', 'pAlamat'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('pMeterAwal').value = 0;
+      document.getElementById('formPelangganTitle').textContent = 'Tambah Pelanggan';
+    }
+
+    document.getElementById('btnResetPelanggan').addEventListener('click', resetPelangganForm);
+
+    document.getElementById('btnSimpanPelanggan').addEventListener('click', async () => {
+      const editId = document.getElementById('editId').value;
+      const kode = document.getElementById('pKode').value.trim();
+      const nama = document.getElementById('pNama').value.trim();
+      const wa = document.getElementById('pWa').value.trim();
+      const alamat = document.getElementById('pAlamat').value.trim();
+      const meterAwalDasar = Number(document.getElementById('pMeterAwal').value || 0);
+      if (!kode || !nama) return toast('ID dan Nama wajib diisi');
+
+      if (editId) {
+        const p = state.pelanggan.find(x => x.id === editId);
+        if (p) Object.assign(p, { kode, nama, wa, alamat, meterAwalDasar });
+      } else {
+        state.pelanggan.push({ id: 'p_' + Date.now(), kode, nama, wa, alamat, meterAwalDasar });
+      }
+      await savePersistentState(state);
+      resetPelangganForm();
+      renderAll();
+      toast('Pelanggan tersimpan');
+    });
+
+    document.getElementById('pelangganList').addEventListener('click', async e => {
+      const btn = e.target.closest('button[data-pact]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-id');
+      const act = btn.getAttribute('data-pact');
+      const p = state.pelanggan.find(x => x.id === id);
+      if (!p) return;
+
+      if (act === 'edit') {
+        document.getElementById('editId').value = p.id;
+        document.getElementById('pKode').value = p.kode;
+        document.getElementById('pNama').value = p.nama;
+        document.getElementById('pWa').value = p.wa || '';
+        document.getElementById('pAlamat').value = p.alamat || '';
+        document.getElementById('pMeterAwal').value = p.meterAwalDasar || 0;
+        document.getElementById('formPelangganTitle').textContent = 'Edit Pelanggan';
+        document.querySelector('.nav button[data-tab="pelanggan"]').click();
+      } else if (act === 'hapus' && confirm('Hapus pelanggan ini?')) {
+        state.pelanggan = state.pelanggan.filter(x => x.id !== id);
+        await savePersistentState(state);
+        renderAll();
+        toast('Pelanggan dihapus');
+      }
+    });
+
+    document.getElementById('btnSimpanSettings').addEventListener('click', async () => {
+      state.settings.namaDesa = document.getElementById('sNamaDesa').value.trim() || 'PDAM Desa';
+      state.settings.tarifPerM3 = Number(document.getElementById('sTarif').value || 1500);
+      state.settings.abonemen = Number(document.getElementById('sAbonemen').value || 0);
+      state.settings.denda = Number(document.getElementById('sDenda').value || 0);
+      state.settings.jatuhTempo = Number(document.getElementById('sJatuhTempo').value || 20);
+      state.settings.lebarKertas = Number(document.getElementById('sLebarKertas').value || 32);
+      await savePersistentState(state);
+      renderAll();
+      toast('Pengaturan tersimpan');
+    });
+
+    function doBackup() {
+      downloadFile(JSON.stringify(state, null, 2), `billing-pdam-${state.periodeAktif}.json`, 'application/json');
+      toast('Backup JSON diunduh');
+    }
+    document.getElementById('btnBackupJson').addEventListener('click', doBackup);
+    document.getElementById('btnQuickBackup').addEventListener('click', doBackup);
+
+    document.getElementById('btnRestoreJson').addEventListener('click', () => {
+      document.getElementById('restoreFile').click();
+    });
+
+    document.getElementById('restoreFile').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          state = normalizeState(JSON.parse(reader.result));
+          await savePersistentState(state);
+          renderAll();
+          toast('Data berhasil dipulihkan');
+        } catch (_) {
+          toast('File JSON tidak valid');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const rows = [['Periode', 'ID', 'Nama', 'Baca Meter', 'Meter Lalu', 'Meter Kini', 'Pakai m3', 'Total Rp', 'Status']];
+      state.pelanggan.forEach(pel => {
+        const rec = ensureBacaan(state.periodeAktif, pel);
+        const calc = hitungTagihan(rec);
+        const bacaLabel = isTerbaca(rec) ? 'TERBACA' : 'BELUM BACA';
+        rows.push([state.periodeAktif, pel.kode, pel.nama, bacaLabel, rec.meterLalu, rec.meterKini, calc.pakai, calc.total, rec.lunas ? 'LUNAS' : 'BELUM']);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(csv, `rekap-pdam-${state.periodeAktif}.csv`, 'text/csv;charset=utf-8;');
+      toast('CSV berhasil diunduh');
+    });
+
+    (async () => {
+      state = await loadPersistentState();
+      renderAll();
+    })();
+  })();
+  </script>
+</body>
+</html>
